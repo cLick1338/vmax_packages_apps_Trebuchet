@@ -38,6 +38,7 @@ import android.content.res.XmlResourceParser;
 import android.graphics.Point;
 import android.graphics.PointF;
 import android.graphics.Rect;
+import android.hardware.display.DisplayManager;
 import android.os.Trace;
 import android.text.TextUtils;
 import android.util.AttributeSet;
@@ -716,7 +717,7 @@ public class InvariantDeviceProfile implements SafeCloseable, OnSharedPreference
         }
 
         // Finds the min width and height in dp for all displays.
-        int[] dimens = findMinWidthAndHeightDpForDevice(displayInfo);
+        int[] dimens = findMinWidthAndHeightDpForDevice(context, displayInfo);
 
         return findBestGridSize(gridSizes, dimens[0], dimens[1]);
     }
@@ -740,16 +741,35 @@ public class InvariantDeviceProfile implements SafeCloseable, OnSharedPreference
         return selectedGridSize;
     }
 
-    private static int[] findMinWidthAndHeightDpForDevice(Info displayInfo) {
+    private static int[] findMinWidthAndHeightDpForDevice(Context context, Info displayInfo) {
+        Display.Mode[] modes = context.getSystemService(DisplayManager.class)
+                .getDisplay(Display.DEFAULT_DISPLAY).getSupportedModes();
         int minDisplayWidthDp = Integer.MAX_VALUE;
         int minDisplayHeightDp = Integer.MAX_VALUE;
         for (CachedDisplayInfo display: displayInfo.getAllDisplays()) {
+            float scale = getMaxResolutionScale(modes, display.size);
             minDisplayWidthDp = Math.min(minDisplayWidthDp,
-                    (int) dpiFromPx(display.size.x, DisplayMetrics.DENSITY_DEVICE_STABLE));
+                    (int) dpiFromPx(display.size.x * scale,
+                            DisplayMetrics.DENSITY_DEVICE_STABLE));
             minDisplayHeightDp = Math.min(minDisplayHeightDp,
-                    (int) dpiFromPx(display.size.y, DisplayMetrics.DENSITY_DEVICE_STABLE));
+                    (int) dpiFromPx(display.size.y * scale,
+                            DisplayMetrics.DENSITY_DEVICE_STABLE));
         }
         return new int[]{minDisplayWidthDp, minDisplayHeightDp};
+    }
+
+    private static float getMaxResolutionScale(Display.Mode[] modes, Point size) {
+        int shortSide = Math.min(size.x, size.y);
+        int longSide = Math.max(size.x, size.y);
+        float scale = 1f;
+        for (Display.Mode mode : modes) {
+            int modeShort = Math.min(mode.getPhysicalWidth(), mode.getPhysicalHeight());
+            int modeLong = Math.max(mode.getPhysicalWidth(), mode.getPhysicalHeight());
+            if ((long) modeShort * longSide == (long) modeLong * shortSide) {
+                scale = Math.max(scale, (float) modeLong / longSide);
+            }
+        }
+        return scale;
     }
 
     /**
