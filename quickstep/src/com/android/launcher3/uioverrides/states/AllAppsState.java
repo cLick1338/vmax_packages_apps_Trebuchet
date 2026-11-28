@@ -21,9 +21,12 @@ import static com.android.launcher3.logging.StatsLogManager.LAUNCHER_STATE_ALLAP
 
 import android.content.Context;
 
+import androidx.core.graphics.ColorUtils;
+
 import com.android.internal.jank.Cuj;
 import com.android.launcher3.DeviceProfile;
 import com.android.launcher3.Launcher;
+import com.android.launcher3.LauncherPrefs;
 import com.android.launcher3.LauncherState;
 import com.android.launcher3.R;
 import com.android.launcher3.util.Themes;
@@ -37,6 +40,8 @@ import java.util.concurrent.TimeUnit;
  * Definition for AllApps state
  */
 public class AllAppsState extends LauncherState {
+
+    public static final String KEY_DRAWER_OPACITY = "pref_drawer_opacity";
 
     private static final int STATE_FLAGS =
             FLAG_WORKSPACE_INACCESSIBLE | FLAG_CLOSE_POPUPS | FLAG_HOTSEAT_INACCESSIBLE;
@@ -204,6 +209,9 @@ public class AllAppsState extends LauncherState {
     public int getWorkspaceScrimColor(Launcher launcher) {
         return launcher.getDeviceProfile().shouldShowAllAppsOnSheet()
                 ? launcher.getResources().getColor(R.color.widgets_picker_scrim)
-                : Themes.getAttrColor(launcher, R.attr.allAppsScrimColor);
+                : ColorUtils.setAlphaComponent(
+                        Themes.getAttrColor(launcher, R.attr.allAppsScrimColor),
+                        Math.round(LauncherPrefs.getPrefs(launcher)
+                                .getInt(KEY_DRAWER_OPACITY, 100) * 2.55f));
     }
 }

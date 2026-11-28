@@ -1240,6 +1240,9 @@ public class Launcher extends StatefulActivity<LauncherState>
             scheduleDeferredCheck();
         }
         addActivityFlags(ACTIVITY_STATE_TRANSITION_ACTIVE);
+        if (!ALL_APPS.equals(state)) {
+            setHotseatAllAppsAlpha(1f);
+        }
 
         if (state == SPRING_LOADED || state == EDIT_MODE) {
             // Prevent any Un/InstallShortcutReceivers from updating the db while we are
@@ -1277,6 +1280,11 @@ public class Launcher extends StatefulActivity<LauncherState>
         return Optional.of(LAUNCHER_ALLAPPS_ENTRY_WITH_DEVICE_SEARCH);
     }
 
+    private void setHotseatAllAppsAlpha(float alpha) {
+        mHotseat.setIconsAlpha(alpha, Hotseat.ALPHA_CHANNEL_ALL_APPS);
+        mHotseat.setQsbAlpha(alpha, Hotseat.ALPHA_CHANNEL_ALL_APPS);
+    }
+
     @Override
     public void onStateSetEnd(LauncherState state) {
         super.onStateSetEnd(state);
@@ -1297,6 +1305,10 @@ public class Launcher extends StatefulActivity<LauncherState>
 
             // Clear any rotation locks when going to normal state
             getRotationHelper().setCurrentStateRequest(REQUEST_NONE);
+        }
+
+        if (ALL_APPS.equals(state) && !mDeviceProfile.shouldShowAllAppsOnSheet()) {
+            setHotseatAllAppsAlpha(0f);
         }
 
         if (ALL_APPS.equals(mPrevLauncherState) && !ALL_APPS.equals(state)

@@ -126,6 +126,7 @@
 
     <!-- Row Height -->
     <string name="row_height_title">Row height</string>
+    <string name="drawer_opacity_title">Background opacity</string>
 
     <!-- Hotseat searchbar -->
     <string name="label_search">Search</string>
