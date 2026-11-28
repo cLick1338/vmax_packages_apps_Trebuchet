@@ -42,6 +42,7 @@ import com.android.launcher3.icons.BaseIconFactory;
 import com.android.launcher3.icons.BaseIconFactory.IconOptions;
 import com.android.launcher3.icons.BitmapInfo;
 import com.android.launcher3.icons.IconProvider;
+import com.android.launcher3.icons.ThirdPartyIconUtils;
 import com.android.launcher3.pm.UserCache;
 import com.android.launcher3.util.CancellableTask;
 import com.android.launcher3.util.DisplayController;
@@ -253,13 +254,17 @@ public class TaskIconCache implements TaskIconDataSource, DisplayInfoChangeListe
         try (BaseIconFactory bif = getIconFactory()) {
             bif.setWrapperBackgroundColor(primaryColor);
 
+            IconOptions options = new IconOptions()
+                    .setUser(UserCache.INSTANCE.get(mContext)
+                            .getUserInfo(UserHandle.of(userId)))
+                    .setInstantApp(isInstantApp)
+                    .setExtractedColor(0);
+            // Icon pack artwork is drawn unmasked instead of being wrapped in an adaptive icon.
+            if (ThirdPartyIconUtils.isIconPackDrawable(drawable)) {
+                return ThirdPartyIconUtils.createIconPackBitmap(bif, drawable, options);
+            }
             // User version code O, so that the icon is always wrapped in an adaptive icon container
-            return bif.createBadgedIconBitmap(drawable,
-                    new IconOptions()
-                            .setUser(UserCache.INSTANCE.get(mContext)
-                                    .getUserInfo(UserHandle.of(userId)))
-                            .setInstantApp(isInstantApp)
-                            .setExtractedColor(0));
+            return bif.createBadgedIconBitmap(drawable, options);
         }
     }
 

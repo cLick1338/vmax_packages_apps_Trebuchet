@@ -17,7 +17,6 @@
 package com.android.launcher3.icons;
 
 import android.content.Context;
-import android.graphics.Bitmap;
 import android.graphics.drawable.Drawable;
 import android.os.UserHandle;
 
@@ -80,17 +79,10 @@ public class LauncherIcons extends BaseIconFactory implements AutoCloseable {
     @Override
     public BitmapInfo createBadgedIconBitmap(@NonNull Drawable icon,
             @Nullable IconOptions options) {
-        if (!(icon instanceof ThirdPartyIconUtils.IconPackDrawable packIcon)) {
+        if (!ThirdPartyIconUtils.isIconPackDrawable(icon)) {
             return super.createBadgedIconBitmap(icon, options);
         }
-
-        Drawable artwork = packIcon.getDrawable();
-        float scale = getNormalizer().getScale(artwork, null, null, null);
-        Bitmap bitmap = createIconBitmap(artwork, scale,
-                options == null ? MODE_WITH_SHADOW : options.mGenerationMode);
-        BitmapInfo info = options != null && options.mExtractedColor != null
-                ? BitmapInfo.of(bitmap, options.mExtractedColor) : createIconBitmap(bitmap);
-        return info.withFlags(getBitmapFlagOp(options));
+        return ThirdPartyIconUtils.createIconPackBitmap(this, icon, options);
     }
 
     @NonNull

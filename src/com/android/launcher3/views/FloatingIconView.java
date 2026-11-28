@@ -333,11 +333,13 @@ public class FloatingIconView extends FrameLayout implements
             }
         }
 
-        drawable = drawable == null ? null : drawable.getConstantState().newDrawable();
+        Drawable.ConstantState drawableState = drawable == null ? null : drawable.getConstantState();
+        drawable = drawableState == null ? null : drawableState.newDrawable();
         int iconOffset = getOffsetForIconBounds(l, drawable, pos);
         // Clone right away as we are on the background thread instead of blocking the
         // main thread later
-        Drawable btvClone = btvIcon == null ? null : btvIcon.getConstantState().newDrawable();
+        Drawable.ConstantState btvState = btvIcon == null ? null : btvIcon.getConstantState();
+        Drawable btvClone = btvState == null ? null : btvState.newDrawable();
         synchronized (outIconLoadResult) {
             outIconLoadResult.btvDrawable = () -> btvClone;
             outIconLoadResult.drawable = drawable;

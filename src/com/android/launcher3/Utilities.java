@@ -91,6 +91,7 @@ import com.android.launcher3.graphics.TintedDrawableSpan;
 import com.android.launcher3.icons.BitmapInfo;
 import com.android.launcher3.icons.CacheableShortcutInfo;
 import com.android.launcher3.icons.LauncherIcons;
+import com.android.launcher3.icons.ThirdPartyIconUtils;
 import com.android.launcher3.model.data.ItemInfo;
 import com.android.launcher3.model.data.ItemInfoWithIcon;
 import com.android.launcher3.pm.ShortcutConfigActivityInfo;
@@ -724,6 +725,10 @@ public final class Utilities {
         }
 
         if (mainIcon == null) {
+            return null;
+        }
+        // Icon pack artwork is drawn unmasked, so wrapping it would change its shape.
+        if (ThirdPartyIconUtils.isIconPackDrawable(mainIcon)) {
             return null;
         }
         AdaptiveIconDrawable result = null;
