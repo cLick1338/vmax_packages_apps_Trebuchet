@@ -97,7 +97,7 @@ public class QuickstepAtomicAnimationFactory extends
         RecentsView overview = mContainer.getOverviewPanel();
         boolean isPinnedTaskbar = DisplayController.isPinnedTaskbar(mContainer);
         if ((fromState == OVERVIEW || fromState == OVERVIEW_SPLIT_SELECT) && toState == NORMAL) {
-            overview.switchToScreenshot(() ->
+            overview.switchToScreenshotAsync(() ->
                     overview.finishRecentsAnimation(true /* toRecents */, null));
 
             if (fromState == OVERVIEW_SPLIT_SELECT) {

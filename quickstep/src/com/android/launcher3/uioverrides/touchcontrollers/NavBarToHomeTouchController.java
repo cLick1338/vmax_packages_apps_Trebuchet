@@ -22,6 +22,8 @@ import static com.android.launcher3.LauncherAnimUtils.SUCCESS_TRANSITION_PROGRES
 import static com.android.launcher3.LauncherAnimUtils.newSingleUseCancelListener;
 import static com.android.launcher3.LauncherState.ALL_APPS;
 import static com.android.launcher3.LauncherState.NORMAL;
+import static com.android.launcher3.LauncherState.OVERVIEW;
+import static com.android.launcher3.LauncherState.OVERVIEW_SPLIT_SELECT;
 import static com.android.launcher3.MotionEventsUtils.isTrackpadMotionEvent;
 import static com.android.launcher3.allapps.AllAppsTransitionController.ALL_APPS_PULL_BACK_ALPHA;
 import static com.android.launcher3.allapps.AllAppsTransitionController.ALL_APPS_PULL_BACK_TRANSLATION;
@@ -194,8 +196,11 @@ public class NavBarToHomeTouchController implements TouchController,
                 || (velocity < 0 && fling);
         if (success) {
             RecentsView recentsView = mLauncher.getOverviewPanel();
-            recentsView.switchToScreenshot(null,
-                    () -> recentsView.finishRecentsAnimation(true /* toRecents */, null));
+            //Vmax OVERVIEW->NORMAL atomic anim screenshots async and finishes; keep live tile till then
+            if (mStartState != OVERVIEW && mStartState != OVERVIEW_SPLIT_SELECT) {
+                recentsView.switchToScreenshot(null,
+                        () -> recentsView.finishRecentsAnimation(true /* toRecents */, null));
+            }
             if (mStartState.isRecentsViewVisible) {
                 Runnable onReachedHome = () -> {
                     StateManager.StateListener<LauncherState> listener =

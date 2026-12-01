@@ -6480,6 +6480,42 @@ public abstract class RecentsView<
     }
 
     /**
+     * Like {@link #switchToScreenshot(Runnable)}, but takes the screenshot off the main thread;
+     * the live tile keeps drawing until the result arrives.
+     */
+    public void switchToScreenshotAsync(Runnable onFinishRunnable) {
+        final RecentsAnimationController controller = mRecentsAnimationController;
+        final TaskView taskView = getRunningTaskView();
+        if (controller == null || taskView == null) {
+            switchToScreenshot(onFinishRunnable);
+            return;
+        }
+        final List<Integer> taskIds = new ArrayList<>();
+        for (TaskContainer container : taskView.getTaskContainers()) {
+            taskIds.add(container.getTask().key.id);
+        }
+        UI_HELPER_EXECUTOR.execute(() -> {
+            final Map<Integer, ThumbnailData> updatedThumbnails = new HashMap<>();
+            for (int taskId : taskIds) {
+                updatedThumbnails.put(taskId, controller.screenshotTask(taskId));
+            }
+            MAIN_EXECUTOR.execute(() -> {
+                //Vmax recents session ended or changed meanwhile: nothing left to finish
+                if (controller != mRecentsAnimationController
+                        || taskView != getRunningTaskView()) {
+                    return;
+                }
+                if (enableRefactorTaskThumbnail()) {
+                    mHelper.switchToScreenshot(taskView, updatedThumbnails, onFinishRunnable);
+                } else {
+                    setRunningTaskViewShowScreenshot(true, updatedThumbnails);
+                    ViewUtils.postFrameDrawn(taskView, onFinishRunnable);
+                }
+            });
+        });
+    }
+
+    /**
      * Switch the current running task view to static snapshot mode, using the
      * provided thumbnail data as the snapshot.
      * TODO(b/195609063) Consolidate this method w/ the one above, except this thumbnail data comes
