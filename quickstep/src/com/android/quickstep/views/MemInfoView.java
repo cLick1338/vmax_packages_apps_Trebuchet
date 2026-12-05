@@ -20,6 +20,7 @@ package com.android.quickstep.views;
 
 
 import android.app.ActivityManager;
+import android.content.ActivityNotFoundException;
 import android.content.Context;
 import android.content.Intent;
 import android.content.res.Configuration;
@@ -30,6 +31,7 @@ import android.graphics.Rect;
 import android.text.format.Formatter;
 import android.util.AttributeSet;
 import android.util.FloatProperty;
+import android.util.Log;
 import android.view.Gravity;
 import android.view.View;
 import android.widget.FrameLayout.LayoutParams;
@@ -186,7 +188,11 @@ public class MemInfoView extends TextView implements Insettable {
             Intent intent = new Intent(Intent.ACTION_MAIN);
             intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
             intent.setClassName("com.android.settings", "com.android.settings.Settings$DevRunningServicesActivity");
-            view.getContext().startActivity(intent);
+            try {
+                view.getContext().startActivity(intent);
+            } catch (ActivityNotFoundException e) { //Vmax: don't crash on a missing Settings page
+                Log.w("MemInfoView", "Running services page not found", e);
+            }
         });
     }
 

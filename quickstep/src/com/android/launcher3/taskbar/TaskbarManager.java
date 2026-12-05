@@ -803,6 +803,9 @@ public class TaskbarManager {
         }
         TaskbarActivityContext taskbar = getTaskbarForDisplay(displayId);
         if (enableTaskbarNoRecreate() && !mAddedWindow && taskbar != null) {
+            if (getTaskbarRootLayoutForDisplay(displayId) == null) {
+                createTaskbarRootLayout(displayId); //Vmax: removal drops it from the map
+            }
             mWindowManager.addView(getTaskbarRootLayoutForDisplay(displayId),
                     taskbar.getWindowLayoutParams());
             mAddedWindow = true;
